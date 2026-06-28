@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YOLO WallStreet</title>
+  <style>
+    :root {
+      --bg: #060816;
+      --card: rgba(255, 255, 255, 0.08);
+      --card2: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f5f7ff;
+      --muted: #9aa4bf;
+      --green: #31f69a;
+      --red: #ff4d6d;
+      --yellow: #ffd166;
+      --blue: #5cc8ff;
+      --purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(92, 200, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.24), transparent 32%),
+        radial-gradient(circle at 50% 95%, rgba(49, 246, 154, 0.13), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      padding: 32px;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--green), var(--blue), var(--purple));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #020617;
+      box-shadow: 0 20px 70px rgba(92, 200, 255, 0.28);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 56px);
+      letter-spacing: -0.06em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      backdrop-filter: blur(18px);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      backdrop-filter: blur(20px);
+      margin-bottom: 22px;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.25);
+    }
+
+    input, select, button {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 15px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input, select {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    select option {
+      color: #111827;
+    }
+
+    button {
+      cursor: pointer;
+      color: #020617;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      border: none;
+      box-shadow: 0 12px 34px rgba(49, 246, 154, 0.22);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 22px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.24);
+    }
+
+    .main-card {
+      min-height: 420px;
+    }
+
+    .ticker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .ticker {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .confidence {
+      text-align: right;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 20px var(--yellow);
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 30px;
+      font-weight: 850;
+      letter-spacing: -0.04em;
+    }
+
+    .metric-value.green {
+      color: var(--green);
+    }
+
+    .metric-value.red {
+      color: var(--red);
+    }
+
+    .forecast {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 24px;
+      background:
+        linear-gradient(90deg, rgba(255, 77, 109, 0.14), rgba(255, 209, 102, 0.12), rgba(49, 246, 154, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .range-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--red), var(--yellow), var(--green));
+      margin: 14px 0 10px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .marker {
+      position: absolute;
+      top: -7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: white;
+      border: 4px solid var(--green);
+      transform: translateX(-50%);
+      box-shadow: 0 0 30px rgba(49, 246, 154, 0.8);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 14px;
+    }
+
+    .drivers {
+      display: grid;
+      gap: 10px;
+    }
+
+    .driver {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .model-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .model {
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .model-name {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+    }
+
+    .model-version {
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .json-box {
+      margin-top: 22px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .json-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow: auto;
+      color: #dbeafe;
+      font-size: 12px;
+      line-height: 1.55;
+      max-height: 340px;
+    }
+
+    .loading, .error {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      display: none;
+    }
+
+    .loading {
+      background: rgba(92, 200, 255, 0.12);
+      border: 1px solid rgba(92, 200, 255, 0.25);
+      color: #bfdbfe;
+    }
+
+    .error {
+      background: rgba(255, 77, 109, 0.12);
+      border: 1px solid rgba(255, 77, 109, 0.28);
+      color: #fecdd3;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 60px 0;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      body {
+        padding: 18px;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .price-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div>
+        <div class="brand">
+          <div class="logo">YW</div>
+          <div>
+            <h1>YOLO WallStreet</h1>
+            <div class="subtitle">AI-powered stock signals, return forecasts, risk bands, and model explainability.</div>
+          </div>
+        </div>
+      </div>
+      <div class="pill">Live endpoint: Brev /predict</div>
+    </section>
+
+    <section class="controls">
+      <input id="tickerInput" value="AAPL" placeholder="Ticker, e.g. AAPL" />
+      <select id="horizonInput">
+        <option value="1d">1 day</option>
+        <option value="5d" selected>5 days</option>
+        <option value="10d">10 days</option>
+        <option value="20d">20 days</option>
+      </select>
+      <button id="predictBtn">Run Prediction</button>
+    </section>
+
+    <div id="loading" class="loading">Running YOLO-WALLSTREET prediction...</div>
+    <div id="error" class="error"></div>
+
+    <section class="grid">
+      <div class="card main-card">
+        <div id="mainResult" class="empty">
+          Run a prediction to see the forecast.
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2 class="section-title">Model Stack</h2>
+        <div id="modelStack" class="model-list">
+          <div class="empty">No model data yet.</div>
+        </div>
+
+        <div style="height: 22px;"></div>
+
+        <h2 class="section-title">Main Drivers</h2>
+        <div id="drivers" class="drivers">
+          <div class="empty">No drivers yet.</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="json-box">
+      <div class="json-header">
+        <span>Raw API Response</span>
+        <span id="predictionId">No prediction yet</span>
+      </div>
+      <pre id="rawJson">{}</pre>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://8000-df25fdp6b.brevlab.com/predict";
+
+    const sample = {
+      "ticker": "AAPL",
+      "as_of_date": "2026-06-26",
+      "target_horizon": "5d",
+      "target_date": "2026-07-03",
+      "current_close": 283.78,
+      "baseline_expected_close": 285.705,
+      "baseline_predicted_return": 0.006784,
+      "adjustment_bps": 0,
+      "expected_close": 285.705,
+      "predicted_return": 0.006784,
+      "bear_case": 279.6241,
+      "bull_case": 291.7859,
+      "confidence": "medium-low",
+      "confidence_score": 0.59,
+      "model_versions": {
+        "t1": "YOLO-WALLSTREET-t1-chronos-v20260628163934",
+        "n1": "YOLO-WALLSTREET-n1-fingpt-v20260628180648",
+        "ensemble": "YOLO-WALLSTREET-ensemble-gpu-v20260628191802",
+        "adjuster": "disabled"
+      },
+      "main_drivers": [
+        "volume_ratio_20=3.9071",
+        "volume_z20=3.9627",
+        "chronos_confidence_score=0.9239",
+        "spy_ret_20d=-0.0314",
+        "qqq_ret_20d=-0.0385"
+      ],
+      "risk_flags": [],
+      "prediction_id": "pred_f3303fa1477649bc"
+    };
+
+    const fmtMoney = (n) =>
+      Number(n).toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+
+    const fmtPct = (n) =>
+      `${(Number(n) * 100).toFixed(2)}%`;
+
+    function render(data) {
+      const isPositive = Number(data.predicted_return) >= 0;
+      const range = Number(data.bull_case) - Number(data.bear_case);
+      const markerPct = range > 0
+        ? ((Number(data.expected_close) - Number(data.bear_case)) / range) * 100
+        : 50;
+
+      document.getElementById("mainResult").innerHTML = `
+        <div class="ticker-row">
+          <div>
+            <div class="ticker">${data.ticker}</div>
+            <div class="date">As of ${data.as_of_date} → Target ${data.target_date} / ${data.target_horizon}</div>
+          </div>
+          <div class="confidence">
+            <div class="badge"><span class="dot"></span>${data.confidence} confidence</div>
+            <div class="date">Score: ${Number(data.confidence_score).toFixed(2)}</div>
+          </div>
+        </div>
+
+        <div class="price-row">
+          <div class="metric">
+            <div class="metric-label">Current Close</div>
+            <div class="metric-value">${fmtMoney(data.current_close)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Expected Close</div>
+            <div class="metric-value ${isPositive ? "green" : "red"}">${fmtMoney(data.expected_close)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Predicted Return</div>
+            <div class="metric-value ${isPositive ? "green" : "red"}">${isPositive ? "+" : ""}${fmtPct(data.predicted_return)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Adjustment</div>
+            <div class="metric-value">${data.adjustment_bps} bps</div>
+          </div>
+        </div>
+
+        <div class="forecast">
+          <div class="section-title">Forecast Range</div>
+          <div class="range-bar">
+            <div class="marker" style="left: ${Math.max(0, Math.min(100, markerPct))}%"></div>
+          </div>
+          <div class="range-labels">
+            <span>Bear ${fmtMoney(data.bear_case)}</span>
+            <span>Expected ${fmtMoney(data.expected_close)}</span>
+            <span>Bull ${fmtMoney(data.bull_case)}</span>
+          </div>
+        </div>
+      `;
+
+      const models = data.model_versions || {};
+      document.getElementById("modelStack").innerHTML = Object.entries(models).map(([name, version]) => `
+        <div class="model">
+          <div class="model-name">${name}</div>
+          <div class="model-version">${version}</div>
+        </div>
+      `).join("");
+
+      const drivers = data.main_drivers || [];
+      document.getElementById("drivers").innerHTML = drivers.length
+        ? drivers.map(d => {
+            const [k, v] = String(d).split("=");
+            return `<div class="driver"><span>${k}</span><strong>${v ?? ""}</strong></div>`;
+          }).join("")
+        : `<div class="empty">No drivers returned.</div>`;
+
+      document.getElementById("rawJson").textContent = JSON.stringify(data, null, 2);
+      document.getElementById("predictionId").textContent = data.prediction_id || "No prediction id";
+    }
+
+    async function predict() {
+      const ticker = document.getElementById("tickerInput").value.trim().toUpperCase();
+      const horizon = document.getElementById("horizonInput").value;
+      const button = document.getElementById("predictBtn");
+      const loading = document.getElementById("loading");
+      const error = document.getElementById("error");
+
+      if (!ticker) {
+        error.textContent = "Enter a ticker.";
+        error.style.display = "block";
+        return;
+      }
+
+      error.style.display = "none";
+      loading.style.display = "block";
+      button.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ticker, horizon, log: true })
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`API error ${res.status}: ${text}`);
+        }
+
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        error.textContent = err.message;
+        error.style.display = "block";
+      } finally {
+        loading.style.display = "none";
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById("predictBtn").addEventListener("click", predict);
+    document.getElementById("tickerInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") predict();
+    });
+
+    render(sample);
+  </script>
+</body>
+</html>
